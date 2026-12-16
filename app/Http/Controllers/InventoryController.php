@@ -58,6 +58,8 @@ class InventoryController extends Controller
         $movements = StockMovement::with('product', 'branch', 'user')
             ->when($branchId, fn ($q) => $q->where('branch_id', $branchId))
             ->when($request->type, fn ($q, $t) => $q->where('type', $t))
+            ->when($request->q, fn ($q, $s) => $q->where(fn ($w) => $w->where('reference', 'like', "%$s%")
+                ->orWhereHas('product', fn ($p) => $p->where('name', 'like', "%$s%")->orWhere('sku', 'like', "%$s%"))))
             ->when($request->from, fn ($q, $d) => $q->whereDate('created_at', '>=', $d))
             ->when($request->to, fn ($q, $d) => $q->whereDate('created_at', '<=', $d))
             ->latest()->paginate(40)->withQueryString();

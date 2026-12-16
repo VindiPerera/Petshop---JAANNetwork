@@ -2,7 +2,9 @@
 @section('title', 'Sales')
 
 @section('content')
-@include('partials.filters', ['dates' => true, 'search' => true])
+@include('partials.filters', ['dates' => true, 'search' => true, 'placeholder' => 'Invoice, customer or phone', 'keep' => ['channel'], 'selects' => [
+    ['name' => 'payment_method', 'label' => 'Payment', 'options' => ['cash' => 'Cash', 'card' => 'Card', 'transfer' => 'Transfer', 'split' => 'Split']],
+]])
 <div class="d-flex gap-1 mb-3 no-print">
     @foreach(['' => 'All sales', 'pos' => 'POS bills', 'online' => 'Online orders'] as $k => $label)
         <a class="btn btn-sm {{ (string) request('channel') === (string) $k ? 'btn-primary' : 'btn-light border' }}" href="{{ route('sales.index', array_merge(request()->except('channel', 'page'), $k ? ['channel' => $k] : [])) }}">{{ $label }}</a>

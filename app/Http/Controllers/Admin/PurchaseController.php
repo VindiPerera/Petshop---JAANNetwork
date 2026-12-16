@@ -15,10 +15,17 @@ use Illuminate\Support\Str;
 /** Receive goods from a supplier into the central warehouse. */
 class PurchaseController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $purchases = Purchase::with('supplier', 'user')->latest()->paginate(20);
-        return view('admin.purchases.index', compact('purchases'));
+        $purchases = Purchase::with('supplier', 'user')
+            ->when($request->q, fn ($q, $s) => $q->where(fn ($w) => $w->where('purchase_no', 'like', "%$s%")->orWhere('note', 'like', "%$s%")
+                ->orWhereHas('supplier', fn ($sq) => $sq->where('name', 'like', "%$s%"))))
+            ->when($request->supplier_id, fn ($q, $id) => $q->where('supplier_id', $id))
+            ->when($request->from, fn ($q, $d) => $q->whereDate('received_date', '>=', $d))
+            ->when($request->to, fn ($q, $d) => $q->whereDate('received_date', '<=', $d))
+            ->latest()->paginate(20)->withQueryString();
+        $suppliers = Supplier::orderBy('name')->pluck('name', 'id');
+        return view('admin.purchases.index', compact('purchases', 'suppliers'));
     }
 
     public function create()

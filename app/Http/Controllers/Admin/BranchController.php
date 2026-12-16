@@ -10,9 +10,13 @@ use Illuminate\Support\Facades\DB;
 
 class BranchController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $branches = Branch::withCount('users')->orderBy('type')->orderBy('name')->get();
+        $branches = Branch::withCount('users')
+            ->when($request->q, fn ($q, $s) => $q->where(fn ($w) => $w->where('name', 'like', "%$s%")->orWhere('code', 'like', "%$s%")->orWhere('address', 'like', "%$s%")->orWhere('phone', 'like', "%$s%")))
+            ->when(in_array($request->type, ['warehouse', 'shop'], true), fn ($q) => $q->where('type', $request->type))
+            ->when(in_array($request->status, ['active', 'inactive'], true), fn ($q) => $q->where('is_active', $request->status === 'active'))
+            ->orderBy('type')->orderBy('name')->get();
         return view('admin.branches.index', compact('branches'));
     }
 

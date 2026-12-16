@@ -2,7 +2,9 @@
 @section('title', 'Barcode Labels')
 
 @section('content')
-<form class="mb-3 d-flex gap-2"><input name="q" value="{{ request('q') }}" class="form-control" style="max-width:320px" placeholder="Search name, SKU or barcode"><button class="btn btn-outline-secondary">Search</button></form>
+@include('partials.filters', ['search' => true, 'branch' => false, 'placeholder' => 'Name, SKU or barcode', 'keep' => ['product'], 'selects' => [
+    ['name' => 'category_id', 'label' => 'Category', 'options' => $categories],
+]])
 @error('copies')<div class="alert alert-danger">{{ $message }}</div>@enderror
 <form method="post" action="{{ route('barcodes.print') }}" target="_blank">@csrf
     <div class="card shadow-sm mb-3"><div class="card-body row g-3 align-items-end">

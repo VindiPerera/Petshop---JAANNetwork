@@ -8,9 +8,12 @@ use Illuminate\Http\Request;
 
 class SupplierController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        return view('admin.suppliers', ['suppliers' => Supplier::orderBy('name')->get()]);
+        $suppliers = Supplier::query()
+            ->when($request->q, fn ($q, $s) => $q->where(fn ($w) => $w->where('name', 'like', "%$s%")->orWhere('phone', 'like', "%$s%")->orWhere('email', 'like', "%$s%")->orWhere('address', 'like', "%$s%")))
+            ->orderBy('name')->get();
+        return view('admin.suppliers', ['suppliers' => $suppliers]);
     }
 
     public function store(Request $request)

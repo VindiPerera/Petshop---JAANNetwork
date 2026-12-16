@@ -15,7 +15,9 @@ class SaleController extends Controller
             ->when(in_array($request->channel, ['pos', 'online'], true), fn ($q) => $q->where('channel', $request->channel))
             ->when($request->from, fn ($q, $d) => $q->whereDate('created_at', '>=', $d))
             ->when($request->to, fn ($q, $d) => $q->whereDate('created_at', '<=', $d))
-            ->when($request->q, fn ($q, $s) => $q->where('invoice_no', 'like', "%$s%"))
+            ->when(in_array($request->payment_method, ['cash', 'card', 'transfer', 'split'], true), fn ($q) => $q->where('payment_method', $request->payment_method))
+            ->when($request->q, fn ($q, $s) => $q->where(fn ($w) => $w->where('invoice_no', 'like', "%$s%")
+                ->orWhereHas('customer', fn ($c) => $c->where('name', 'like', "%$s%")->orWhere('phone', 'like', "%$s%"))))
             ->latest()->paginate(25)->withQueryString();
         return view('sales.index', ['sales' => $sales, 'branches' => $this->branchOptions()]);
     }

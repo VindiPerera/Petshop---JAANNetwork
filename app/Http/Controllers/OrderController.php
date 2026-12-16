@@ -27,6 +27,7 @@ class OrderController extends Controller
         $orders = Order::with('branch', 'user')->withCount('items')
             ->when($branchId, fn ($q) => $q->where('branch_id', $branchId))
             ->when($request->status, fn ($q, $s) => $q->where('status', $s))
+            ->when($request->source, fn ($q, $s) => $q->where('source', $s))
             ->when($request->from, fn ($q, $d) => $q->whereDate('created_at', '>=', $d))
             ->when($request->to, fn ($q, $d) => $q->whereDate('created_at', '<=', $d))
             ->when($request->q, fn ($q, $s) => $q->where(fn ($w) => $w->where('order_no', 'like', "%$s%")->orWhere('customer_name', 'like', "%$s%")->orWhere('customer_phone', 'like', "%$s%")))

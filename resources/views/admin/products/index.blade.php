@@ -3,7 +3,10 @@
 @section('actions')<a href="{{ route('admin.products.create') }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> New Product</a>@endsection
 
 @section('content')
-<form class="mb-3 d-flex gap-2"><input name="q" value="{{ request('q') }}" class="form-control" style="max-width:320px" placeholder="Search name or SKU"><button class="btn btn-outline-secondary">Search</button></form>
+@include('partials.filters', ['search' => true, 'branch' => false, 'placeholder' => 'Name, SKU or barcode', 'selects' => [
+    ['name' => 'category_id', 'label' => 'Category', 'options' => $categories],
+    ['name' => 'status', 'label' => 'Status', 'options' => ['active' => 'Active', 'inactive' => 'Inactive']],
+]])
 <div class="card shadow-sm"><table class="table table-hover mb-0">
     <thead><tr><th>SKU</th><th>Barcode</th><th>Name</th><th>Category</th><th class="text-end">Cost</th><th class="text-end">Price</th><th class="text-end">Reorder</th><th class="text-end">Warehouse qty</th><th>Status</th><th></th></tr></thead>
     @forelse($products as $p)

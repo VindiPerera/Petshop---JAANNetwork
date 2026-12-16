@@ -22,8 +22,12 @@ class BarcodeController extends Controller
     {
         $products = $this->products($request)
             ->when($request->q, fn ($q, $s) => $q->where(fn ($w) => $w->where('name', 'like', "%$s%")->orWhere('sku', 'like', "%$s%")->orWhere('barcode', 'like', "%$s%")))
+            ->when($request->category_id, fn ($q, $c) => $q->where('category_id', $c))
             ->get();
-        return view('barcodes.index', ['products' => $products, 'preselect' => $request->integer('product')]);
+        return view('barcodes.index', [
+            'products' => $products, 'preselect' => $request->integer('product'),
+            'categories' => \App\Models\Category::orderBy('name')->pluck('name', 'id'),
+        ]);
     }
 
     public function print(Request $request)

@@ -15,10 +15,16 @@ use Illuminate\Support\Str;
 /** GRN: a single note that moves many products from the warehouse to a shop. */
 class TransferController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $transfers = Transfer::with('to', 'user')->withCount('items')->latest()->paginate(20);
-        return view('admin.transfers.index', compact('transfers'));
+        $transfers = Transfer::with('to', 'user')->withCount('items')
+            ->when($request->q, fn ($q, $s) => $q->where(fn ($w) => $w->where('grn_no', 'like', "%$s%")->orWhere('note', 'like', "%$s%")))
+            ->when($request->to_branch_id, fn ($q, $id) => $q->where('to_branch_id', $id))
+            ->when($request->from, fn ($q, $d) => $q->whereDate('created_at', '>=', $d))
+            ->when($request->to, fn ($q, $d) => $q->whereDate('created_at', '<=', $d))
+            ->latest()->paginate(20)->withQueryString();
+        $shops = Branch::where('type', 'shop')->orderBy('name')->pluck('name', 'id');
+        return view('admin.transfers.index', compact('transfers', 'shops'));
     }
 
     public function create()

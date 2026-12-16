@@ -1,4 +1,10 @@
-{{-- Filter bar. Options: $dates (bool), $search (bool), $export (bool). Branch picker shows for admin only. --}}
+{{--
+    Filter bar. Options:
+      $dates (bool), $search (bool), $export (bool)
+      $placeholder (string)  hint text for the search box
+      $branch (bool, default true)  branch picker (admin only; needs $branches)
+      $selects (array)  extra dropdowns: [['name' => 'status', 'label' => 'Status', 'options' => [value => label], 'all' => 'All'], ...]
+--}}
 @php
     $presets = [
         'Today' => [today(), today()],
@@ -9,22 +15,34 @@
         'Last month' => [now()->subMonthNoOverflow()->startOfMonth(), now()->subMonthNoOverflow()->endOfMonth()],
     ];
     $q = request()->except(['export', 'page']);
+    $showBranch = ($branch ?? true) && auth()->user()->isAdmin() && isset($branches);
 @endphp
 <form class="card mb-3 no-print"><div class="card-body py-3">
+    {{-- Keep quick-filter buttons (e.g. sales channel, order status) when the form is submitted. --}}
+    @foreach(($keep ?? []) as $k)
+        @if(request()->filled($k))<input type="hidden" name="{{ $k }}" value="{{ request($k) }}">@endif
+    @endforeach
     <div class="row g-2 align-items-end">
-        @if(auth()->user()->isAdmin())
-            <div class="col-md-3"><label class="form-label">Branch</label>
+        @if(!empty($search))
+            <div class="col-md-3"><label class="form-label">Search</label>
+                <div class="input-group input-group-sm"><span class="input-group-text"><i class="bi bi-search"></i></span>
+                    <input name="q" value="{{ request('q') }}" class="form-control" placeholder="{{ $placeholder ?? 'Search…' }}"></div></div>
+        @endif
+        @if($showBranch)
+            <div class="col-md-2"><label class="form-label">Branch</label>
                 <select name="branch_id" class="form-select form-select-sm"><option value="">All branches</option>
                     @foreach($branches as $b)<option value="{{ $b->id }}" @selected(request('branch_id') == $b->id)>{{ $b->name }}</option>@endforeach</select></div>
         @endif
+        @foreach(($selects ?? []) as $s)
+            <div class="col-md-2"><label class="form-label">{{ $s['label'] }}</label>
+                <select name="{{ $s['name'] }}" class="form-select form-select-sm"><option value="">{{ $s['all'] ?? 'All' }}</option>
+                    @foreach($s['options'] as $val => $text)<option value="{{ $val }}" @selected((string) request($s['name']) === (string) $val)>{{ $text }}</option>@endforeach</select></div>
+        @endforeach
         @if(!empty($dates))
             <div class="col-md-2"><label class="form-label">From</label><input type="date" name="from" value="{{ $from ?? request('from') }}" class="form-control form-control-sm"></div>
             <div class="col-md-2"><label class="form-label">To</label><input type="date" name="to" value="{{ $to ?? request('to') }}" class="form-control form-control-sm"></div>
         @endif
-        @if(!empty($search))
-            <div class="col-md-3"><label class="form-label">Search</label><input name="q" value="{{ request('q') }}" class="form-control form-control-sm"></div>
-        @endif
-        <div class="col-auto"><button class="btn btn-sm btn-primary">Apply</button> <a href="{{ url()->current() }}" class="btn btn-sm btn-link">Reset</a></div>
+        <div class="col-auto"><button class="btn btn-sm btn-primary"><i class="bi bi-funnel"></i> Apply</button> <a href="{{ url()->current() }}" class="btn btn-sm btn-link">Reset</a></div>
 
         @if(!empty($export))
             <div class="col-auto ms-auto">

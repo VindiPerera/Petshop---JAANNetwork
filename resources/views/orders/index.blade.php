@@ -3,7 +3,9 @@
 @section('actions')<a href="{{ route('orders.create') }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> New Order</a>@endsection
 
 @section('content')
-@include('partials.filters', ['dates' => true, 'search' => true])
+@include('partials.filters', ['dates' => true, 'search' => true, 'placeholder' => 'Order no., customer or phone', 'keep' => ['status'], 'selects' => [
+    ['name' => 'source', 'label' => 'Source', 'options' => \App\Models\Order::SOURCES],
+]])
 <div class="d-flex flex-wrap gap-1 mb-3 no-print">
     <a class="btn btn-sm {{ request('status') ? 'btn-light border' : 'btn-primary' }}" href="{{ route('orders.index', request()->except('status', 'page')) }}">All</a>
     @foreach(\App\Models\Order::STATUSES as $key => $label)
