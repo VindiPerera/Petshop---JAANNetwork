@@ -12,7 +12,7 @@ class CustomerController extends Controller
         $branchId = $this->scopeBranchId($request);
         $customers = Customer::with('branch')->withCount('sales')->withSum('sales', 'total')
             ->when($branchId, fn ($q) => $q->where('branch_id', $branchId))
-            ->when($request->q, fn ($q, $s) => $q->where(fn ($w) => $w->where('name', 'like', "%$s%")->orWhere('phone', 'like', "%$s%")->orWhere('pet_name', 'like', "%$s%")))
+            ->when($request->q, fn ($q, $s) => $q->where(fn ($w) => $w->where('name', 'like', "%$s%")->orWhere('phone', 'like', "%$s%")->orWhere('email', 'like', "%$s%")->orWhere('pet_name', 'like', "%$s%")->orWhere('pet_type', 'like', "%$s%")))
             ->orderBy('name')->paginate(25)->withQueryString();
         return view('customers.index', ['customers' => $customers, 'branches' => $this->branchOptions()]);
     }

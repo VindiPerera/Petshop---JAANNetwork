@@ -3,7 +3,7 @@
 @section('actions')<a href="{{ route('customers.create') }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> New Customer</a>@endsection
 
 @section('content')
-@include('partials.filters', ['search' => true])
+@include('partials.filters', ['search' => true, 'placeholder' => 'Name, phone, email or pet'])
 <div class="card shadow-sm"><table class="table table-hover mb-0">
     <thead><tr><th>Name</th><th>Phone</th><th>Pet</th>@if(auth()->user()->isAdmin())<th>Branch</th>@endif<th class="text-end">Bills</th><th class="text-end">Total spent</th><th></th></tr></thead>
     @forelse($customers as $c)

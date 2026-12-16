@@ -10,10 +10,15 @@ use Illuminate\Http\Request;
 /** Shop logins (cashiers / managers) assigned to a branch. */
 class UserController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $users = User::with('branch')->orderBy('role')->orderBy('name')->get();
-        return view('admin.users.index', compact('users'));
+        $users = User::with('branch')
+            ->when($request->q, fn ($q, $s) => $q->where(fn ($w) => $w->where('name', 'like', "%$s%")->orWhere('email', 'like', "%$s%")))
+            ->when(in_array($request->role, ['admin', 'branch'], true), fn ($q) => $q->where('role', $request->role))
+            ->when($request->filled('branch_id'), fn ($q) => $q->where('branch_id', $request->integer('branch_id')))
+            ->when(in_array($request->status, ['active', 'inactive'], true), fn ($q) => $q->where('is_active', $request->status === 'active'))
+            ->orderBy('role')->orderBy('name')->get();
+        return view('admin.users.index', ['users' => $users, 'branches' => $this->branchOptions()]);
     }
 
     public function create() { return view('admin.users.form', ['user' => new User(['is_active' => true]), 'branches' => Branch::shops()->get()]); }

@@ -8,9 +8,12 @@ use Illuminate\Http\Request;
 
 class CategoryController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        return view('admin.categories', ['categories' => Category::withCount('products')->orderBy('name')->get()]);
+        $categories = Category::withCount('products')
+            ->when($request->q, fn ($q, $s) => $q->where('name', 'like', "%$s%"))
+            ->orderBy('name')->get();
+        return view('admin.categories', ['categories' => $categories]);
     }
 
     public function store(Request $request)

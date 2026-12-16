@@ -3,7 +3,9 @@
 @section('actions')<a href="{{ route('inventory.index', request()->only('branch_id')) }}" class="btn btn-outline-secondary">Back to inventory</a>@endsection
 
 @section('content')
-@include('partials.filters', ['dates' => true])
+@include('partials.filters', ['dates' => true, 'search' => true, 'placeholder' => 'Product, SKU or reference', 'selects' => [
+    ['name' => 'type', 'label' => 'Type', 'options' => ['purchase' => 'Purchase', 'transfer_in' => 'Transfer in', 'transfer_out' => 'Transfer out', 'sale' => 'Sale', 'adjustment' => 'Adjustment', 'return' => 'Return']],
+]])
 <div class="card shadow-sm"><table class="table table-sm table-hover mb-0">
     <thead><tr><th>Date</th><th>Location</th><th>Product</th><th>Type</th><th class="text-end">Qty</th><th>Reference</th><th>User</th></tr></thead>
     @forelse($movements as $m)

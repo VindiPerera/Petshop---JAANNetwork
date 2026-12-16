@@ -3,6 +3,9 @@
 @section('actions')<a href="{{ route('admin.purchases.create') }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Receive Stock</a>@endsection
 
 @section('content')
+@include('partials.filters', ['search' => true, 'dates' => true, 'branch' => false, 'placeholder' => 'Receipt no., supplier or note', 'selects' => [
+    ['name' => 'supplier_id', 'label' => 'Supplier', 'options' => $suppliers, 'all' => 'All suppliers'],
+]])
 <div class="card shadow-sm"><table class="table table-hover mb-0">
     <thead><tr><th>No.</th><th>Date</th><th>Supplier</th><th>By</th><th class="text-end">Total cost</th></tr></thead>
     @forelse($purchases as $p)

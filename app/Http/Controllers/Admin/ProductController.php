@@ -17,9 +17,12 @@ class ProductController extends Controller
     {
         $products = Product::with('category')
             ->when($request->q, fn ($q, $s) => $q->where(fn ($w) => $w->where('name', 'like', "%$s%")->orWhere('sku', 'like', "%$s%")->orWhere('barcode', 'like', "%$s%")))
+            ->when($request->category_id, fn ($q, $c) => $q->where('category_id', $c))
+            ->when(in_array($request->status, ['active', 'inactive'], true), fn ($q) => $q->where('is_active', $request->status === 'active'))
             ->orderBy('name')->paginate(25)->withQueryString();
         $whStock = Stock::where('branch_id', Branch::warehouse()->id)->pluck('quantity', 'product_id');
-        return view('admin.products.index', compact('products', 'whStock'));
+        $categories = Category::orderBy('name')->pluck('name', 'id');
+        return view('admin.products.index', compact('products', 'whStock', 'categories'));
     }
 
     public function create() { return view('admin.products.form', ['product' => new Product(['unit' => 'pcs', 'reorder_level' => 5, 'is_active' => true]), 'categories' => Category::orderBy('name')->get()]); }

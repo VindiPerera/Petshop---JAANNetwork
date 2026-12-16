@@ -3,6 +3,9 @@
 @section('actions')<a href="{{ route('admin.transfers.create') }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> New GRN</a>@endsection
 
 @section('content')
+@include('partials.filters', ['search' => true, 'dates' => true, 'branch' => false, 'placeholder' => 'GRN no. or note', 'selects' => [
+    ['name' => 'to_branch_id', 'label' => 'To shop', 'options' => $shops, 'all' => 'All shops'],
+]])
 <div class="card shadow-sm"><table class="table table-hover mb-0">
     <thead><tr><th>GRN No.</th><th>Date</th><th>To shop</th><th>Items</th><th>By</th></tr></thead>
     @forelse($transfers as $t)

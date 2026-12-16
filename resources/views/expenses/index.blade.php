@@ -3,7 +3,10 @@
 @section('actions')<a href="{{ route('expenses.create') }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Add Expense</a>@endsection
 
 @section('content')
-@include('partials.filters', ['dates' => true, 'search' => true])
+@include('partials.filters', ['dates' => true, 'search' => true, 'placeholder' => 'Expense title', 'selects' => [
+    ['name' => 'category', 'label' => 'Category', 'options' => array_combine(\App\Models\Expense::CATEGORIES, \App\Models\Expense::CATEGORIES)],
+    ['name' => 'type', 'label' => 'Type', 'options' => ['single' => 'Normal', 'range' => 'Range']],
+]])
 <div class="row g-3 mb-3">
     <div class="col-md-4"><div class="card stat shadow-sm"><div class="card-body"><div class="ico ico-rose"><i class="bi bi-wallet2"></i></div><div><div class="lbl">Expenses in period</div><div class="val">{{ number_format($total, 2) }}</div></div></div></div></div>
     <div class="col-md-8"><div class="card shadow-sm"><div class="card-body py-2">
