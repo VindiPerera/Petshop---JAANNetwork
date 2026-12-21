@@ -22,6 +22,7 @@
     .receipt td { padding: 4px 0 1px; vertical-align: top; }
     .receipt td.sub { padding: 0 0 3px; color: #6b7280; font-size: 10.5px; }
     .receipt .r { text-align: right; font-variant-numeric: tabular-nums; }
+    .receipt th.r, .receipt td.r { padding-left: 8px; }
     .receipt .row2 { display: flex; justify-content: space-between; gap: 8px; font-variant-numeric: tabular-nums; padding: 1px 0; }
     .receipt .total { display: flex; justify-content: space-between; align-items: baseline; margin: 6px 0 2px; padding: 7px 8px; background: #111827; color: #fff; border-radius: 6px; font-size: 14px; font-weight: 700; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .receipt .inv-bc svg { width: 100%; height: 38px; }
